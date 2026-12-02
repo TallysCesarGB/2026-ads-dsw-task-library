@@ -13,7 +13,10 @@
 <body>
     <main>
         <div class="masthead">
-            <p><a href="{% url 'library:book-detail' book.slug %}">&larr; Voltar ao livro</a></p>
+            <div class="masthead-top">
+                <p><a href="{% url 'library:book-detail' book.slug %}">&larr; Voltar ao livro</a></p>
+                {% include "_user_bar.html" %}
+            </div>
             <h1>Excluir livro</h1>
         </div>
 

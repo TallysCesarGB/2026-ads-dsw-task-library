@@ -1,4 +1,5 @@
 from django.db.models import Count, Q
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -13,20 +14,37 @@ from django.views.generic import (
 from .forms import AuthorForm, BookForm
 from .models import Author, Book
 
-from .forms import AuthorForm, BookForm
-from .models import Author, Book
 
-
-class BookListView(ListView):
+class BookListView(LoginRequiredMixin, ListView):
     """List all books."""
 
     queryset = Book.objects.prefetch_related('authors')
     ordering = ['title']
     template_name = 'library/book_list.html'
     context_object_name = 'books'
+    paginate_by = 10
+
+    def get_search_query(self):
+        return self.request.GET.get('q', '').strip()
+
+    def get_queryset(self):
+        """Filter by title or author name when there is a search (?q=)."""
+        queryset = super().get_queryset()
+        query = self.get_search_query()
+        if query:
+            # distinct(): a book whose two authors both match shows up once.
+            queryset = queryset.filter(
+                Q(title__icontains=query) | Q(authors__name__icontains=query)
+            ).distinct()
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['q'] = self.get_search_query()
+        return context
 
 
-class BookDetailView(DetailView):
+class BookDetailView(LoginRequiredMixin, DetailView):
     """Display the details of a specific book."""
 
     queryset = Book.objects.prefetch_related('authors', 'category')
@@ -34,7 +52,7 @@ class BookDetailView(DetailView):
     context_object_name = 'book'
 
 
-class BookCreateView(CreateView):
+class BookCreateView(LoginRequiredMixin, CreateView):
     """Create a new book (and, on the fly, new authors/categories)."""
 
     model = Book
@@ -43,7 +61,7 @@ class BookCreateView(CreateView):
     # success_url: defaults to Book.get_absolute_url()
 
 
-class BookUpdateView(UpdateView):
+class BookUpdateView(LoginRequiredMixin, UpdateView):
     """Update an existing book."""
 
     model = Book
@@ -52,7 +70,7 @@ class BookUpdateView(UpdateView):
     # success_url: defaults to Book.get_absolute_url()
 
 
-class BookDeleteView(DeleteView):
+class BookDeleteView(LoginRequiredMixin, DeleteView):
     """Ask for confirmation, then delete a book."""
 
     model = Book
@@ -78,7 +96,7 @@ class AboutView(TemplateView):
         return context
 
 
-class AuthorDetailView(DetailView):
+class AuthorDetailView(LoginRequiredMixin, DetailView):
     """Display the details of a specific author."""
 
     model = Author
@@ -91,7 +109,7 @@ class AuthorDetailView(DetailView):
         return context
 
 
-class AuthorCreateView(CreateView):
+class AuthorCreateView(LoginRequiredMixin, CreateView):
     """Create a new author."""
 
     model = Author

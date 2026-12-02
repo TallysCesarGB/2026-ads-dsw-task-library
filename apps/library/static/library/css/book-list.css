@@ -61,6 +61,56 @@ main {
     letter-spacing: 0.02em;
 }
 
+.masthead-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.masthead-top p {
+    margin: 0;
+}
+
+.masthead-user {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    color: var(--brass);
+}
+
+.masthead-user-name {
+    color: var(--parchment);
+}
+
+.masthead-user form {
+    margin: 0;
+}
+
+.masthead-user-logout {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--brass);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+.masthead-user-logout:hover {
+    color: var(--brass-light);
+}
+
+.masthead-user-logout:focus-visible {
+    outline: 2px solid var(--parchment);
+    outline-offset: 2px;
+}
+
 .masthead-row {
     display: flex;
     align-items: center;
@@ -259,6 +309,43 @@ footer a {
 footer a:hover,
 footer a:focus-visible {
     color: var(--brass);
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+.pagination .btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: var(--brass);
+    letter-spacing: 0.02em;
+}
+
+.search-summary {
+    margin: -0.5rem 0 1.25rem;
+    font-size: 0.85rem;
+    color: rgba(242, 234, 217, 0.7);
+    letter-spacing: 0.02em;
+}
+
+.search-summary a {
+    color: var(--brass);
+    text-decoration: none;
+}
+
+.search-summary a:hover,
+.search-summary a:focus-visible {
+    color: var(--brass-light);
 }
 
 /* ---------- About ---------- */
