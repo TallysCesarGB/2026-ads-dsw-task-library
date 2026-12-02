@@ -13,6 +13,26 @@
 </head>
 <body>
     <main>
+        <header class="site-header">
+            <a href="{% url 'library:book-list' %}" class="site-brand">Mini Biblioteca</a>
+
+            <nav class="site-nav" aria-label="Conta">
+                {% if user.is_authenticated %}
+                    <span class="site-nav-user">{{ user.username }}</span>
+                    <span aria-hidden="true">&middot;</span>
+                    {# Logout is a POST in Django 5+, so it needs a form with CSRF. #}
+                    <form method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="site-nav-link">Sair</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="site-nav-link">Entrar</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="{% url 'users:signup' %}" class="site-nav-link">Cadastre-se</a>
+                {% endif %}
+            </nav>
+        </header>
+
         {% block content %}{% endblock %}
 
         <footer>{% block footer %}Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web &middot; <a href="{% url 'library:about' %}">Sobre</a>{% endblock %}</footer>

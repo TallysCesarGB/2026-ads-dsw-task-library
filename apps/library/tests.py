@@ -4,6 +4,7 @@ import shutil
 import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from PIL import Image
 from django.urls import reverse
@@ -11,7 +12,17 @@ from django.urls import reverse
 from .models import Author, Book, Category
 
 
-class AuthorDetailViewTests(TestCase):
+class LoggedInTestCase(TestCase):
+    """Every library page needs a logged-in user, so each test starts with one."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='leitor', email='leitor@example.com', password='senha-forte-123',
+        )
+        self.client.force_login(self.user)
+
+
+class AuthorDetailViewTests(LoggedInTestCase):
     def test_displays_books_associated_with_author(self):
         author = Author.objects.create(name='Clarice Lispector')
         book = Book.objects.create(
@@ -29,7 +40,7 @@ class AuthorDetailViewTests(TestCase):
         self.assertIn(book, response.context['books'])
 
 
-class SlugTests(TestCase):
+class SlugTests(LoggedInTestCase):
     def test_books_with_same_title_get_distinct_slugs(self):
         first = Book.objects.create(title='Dom Casmurro', publication_year=1899)
         second = Book.objects.create(title='Dom Casmurro', publication_year=2001)
@@ -45,8 +56,9 @@ class SlugTests(TestCase):
         self.assertEqual(book.slug, 'titulo-novo')
 
 
-class BookFormViewTests(TestCase):
+class BookFormViewTests(LoggedInTestCase):
     def setUp(self):
+        super().setUp()
         self.author = Author.objects.create(name='Machado de Assis')
         self.category = Category.objects.create(name='Romance')
         self.url = reverse('library:book-create')
@@ -140,11 +152,14 @@ class BookFormViewTests(TestCase):
         self.assertFalse(Book.objects.exists())
 
 
-class BookUpdateDeleteTests(TestCase):
+class BookUpdateDeleteTests(LoggedInTestCase):
     def setUp(self):
+        super().setUp()
         self.author = Author.objects.create(name='George Orwell')
         self.category = Category.objects.create(name='Ficção')
-        self.book = Book.objects.create(title='1984', publication_year=1949)
+        self.book = Book.objects.create(
+            title='1984', publication_year=1949, registered_by=self.user,
+        )
         self.book.authors.add(self.author)
         self.book.category.add(self.category)
 
@@ -209,7 +224,7 @@ class BookUpdateDeleteTests(TestCase):
         self.assertTrue(Author.objects.filter(pk=self.author.pk).exists())
 
 
-class BookListTests(TestCase):
+class BookListTests(LoggedInTestCase):
     def test_list_links_titles_and_offers_new_book(self):
         book = Book.objects.create(title='O Hobbit', publication_year=1937)
         response = self.client.get(reverse('library:book-list'))
@@ -218,10 +233,11 @@ class BookListTests(TestCase):
         self.assertContains(response, f'href="{book.get_absolute_url()}"')
 
 
-class BookValidatorTests(TestCase):
+class BookValidatorTests(LoggedInTestCase):
     """Part 1: rules declared on the model, checked through the form and full_clean()."""
 
     def setUp(self):
+        super().setUp()
         self.category = Category.objects.create(name='Romance')
         self.url = reverse('library:book-create')
 
@@ -295,7 +311,7 @@ MEDIA_TMP = tempfile.mkdtemp()
 
 
 @override_settings(MEDIA_ROOT=MEDIA_TMP)
-class BookCoverTests(TestCase):
+class BookCoverTests(LoggedInTestCase):
     """Part 2: cover upload and its validators."""
 
     @classmethod
@@ -304,6 +320,7 @@ class BookCoverTests(TestCase):
         super().tearDownClass()
 
     def setUp(self):
+        super().setUp()
         self.category = Category.objects.create(name='Romance')
         self.url = reverse('library:book-create')
 
@@ -367,7 +384,7 @@ class BookCoverTests(TestCase):
         book.refresh_from_db()
         self.assertEqual(book.cover.name, old_name)
 
-class ClassBasedViewTests(TestCase):
+class ClassBasedViewTests(LoggedInTestCase):
     """Part 3: behaviour provided by the generic views."""
 
     def test_list_is_ordered_by_title(self):
@@ -404,3 +421,98 @@ class ClassBasedViewTests(TestCase):
         response = self.client.get(reverse('library:about'))
         self.assertEqual(response.context['total_books'], 0)
         self.assertEqual(response.context['available_books'], 0)
+
+
+class LoginRequiredTests(TestCase):
+    """Every library view is closed to visitors (only login and sign-up are open)."""
+
+    def test_visitor_is_sent_to_login(self):
+        book = Book.objects.create(title='O Alienista', publication_year=1882)
+        author = Author.objects.create(name='Machado de Assis')
+        urls = [
+            reverse('library:book-list'),
+            reverse('library:about'),
+            reverse('library:book-create'),
+            reverse('library:author-create'),
+            reverse('library:book-detail', kwargs={'slug': book.slug}),
+            reverse('library:book-update', kwargs={'slug': book.slug}),
+            reverse('library:book-delete', kwargs={'slug': book.slug}),
+            reverse('library:author-detail', kwargs={'slug': author.slug}),
+        ]
+        for url in urls:
+            response = self.client.get(url)
+            self.assertRedirects(
+                response, f"{reverse('users:login')}?next={url}", msg_prefix=url,
+            )
+
+
+class BookOwnershipTests(LoggedInTestCase):
+    """registered_by is filled in automatically and only that user edits/deletes."""
+
+    def setUp(self):
+        super().setUp()
+        self.category = Category.objects.create(name='Romance')
+        self.other = get_user_model().objects.create_user(
+            username='outra', email='outra@example.com', password='senha-forte-123',
+        )
+        self.book = Book.objects.create(
+            title='Iracema', publication_year=1865, registered_by=self.user,
+        )
+        self.book.category.add(self.category)
+        self.update_url = reverse('library:book-update', kwargs={'slug': self.book.slug})
+        self.delete_url = reverse('library:book-delete', kwargs={'slug': self.book.slug})
+
+    def test_new_book_is_registered_by_the_logged_in_user(self):
+        self.client.post(reverse('library:book-create'), {
+            'title': 'Senhora',
+            'publication_year': 1875,
+            'category': [self.category.pk],
+        })
+        self.assertEqual(Book.objects.get(title='Senhora').registered_by, self.user)
+
+    def test_registered_by_cannot_be_forged_through_the_form(self):
+        self.client.post(reverse('library:book-create'), {
+            'title': 'Senhora',
+            'publication_year': 1875,
+            'category': [self.category.pk],
+            'registered_by': self.other.pk,
+        })
+        self.assertEqual(Book.objects.get(title='Senhora').registered_by, self.user)
+
+    def test_one_user_can_register_many_books(self):
+        Book.objects.create(title='Senhora', publication_year=1875, registered_by=self.user)
+        self.assertEqual(self.user.registered_books.count(), 2)
+
+    def test_owner_can_open_edit_and_delete(self):
+        self.assertEqual(self.client.get(self.update_url).status_code, 200)
+        self.assertEqual(self.client.get(self.delete_url).status_code, 200)
+
+    def test_other_user_gets_403_and_nothing_changes(self):
+        self.client.force_login(self.other)
+
+        for url in [self.update_url, self.delete_url]:
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+
+        response = self.client.post(self.update_url, {
+            'title': 'Hackeado',
+            'publication_year': 1865,
+            'category': [self.category.pk],
+        })
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.post(self.delete_url).status_code, 403)
+
+        self.book.refresh_from_db()
+        self.assertEqual(self.book.title, 'Iracema')
+
+    def test_detail_shows_actions_only_to_the_owner(self):
+        detail = self.book.get_absolute_url()
+
+        owner_page = self.client.get(detail)
+        self.assertContains(owner_page, self.update_url)
+        self.assertContains(owner_page, 'leitor (você)')
+
+        self.client.force_login(self.other)
+        other_page = self.client.get(detail)
+        self.assertNotContains(other_page, self.update_url)
+        self.assertNotContains(other_page, self.delete_url)
+        self.assertContains(other_page, 'leitor')

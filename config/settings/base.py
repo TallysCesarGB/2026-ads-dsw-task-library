@@ -144,6 +144,7 @@ AUTH_USER_MODEL = 'users.User'
 
 LOGIN_URL = 'users:login'
 LOGIN_REDIRECT_URL = 'library:book-list'
+LOGOUT_REDIRECT_URL = 'users:login'
 
 # Lets people sign in with their e-mail (any letter case) or their username.
 AUTHENTICATION_BACKENDS = ['apps.users.backends.EmailOrUsernameBackend']

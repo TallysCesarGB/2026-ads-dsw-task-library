@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso negado &mdash; Mini Biblioteca{% endblock %}
+
+{% block content %}
+        <div class="masthead">
+            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+            <h1>Acesso negado</h1>
+        </div>
+
+        <p class="confirm-text">
+            Só quem cadastrou este livro pode editá-lo ou excluí-lo.
+        </p>
+{% endblock %}
