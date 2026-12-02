@@ -13,7 +13,10 @@
 <body>
     <main>
         <div class="masthead">
-            <p>Catálogo</p>
+            <div class="masthead-top">
+                <p>Catálogo</p>
+                {% include "_user_bar.html" %}
+            </div>
             <div class="masthead-row">
                 <h1>Livros cadastrados</h1>
                 <div class="masthead-actions">
@@ -27,26 +30,32 @@
             </div>
         </div>
 
-        {% if books %}
-            <div class="search-field">
+        {% if books or q %}
+            <form method="get" class="search-field" role="search">
                 <label for="book-search" class="sr-only">Buscar por título ou autor</label>
                 <input
                     type="search"
                     id="book-search"
-                    data-book-search
+                    name="q"
+                    value="{{ q }}"
                     placeholder="Buscar por título ou autor&hellip;"
                     autocomplete="off"
                 >
-            </div>
+            </form>
+        {% endif %}
 
-            <ul class="catalog" data-catalog>
+        {% if q %}
+            <p class="search-summary">
+                {{ paginator.count }} resultado{{ paginator.count|pluralize }} para &ldquo;{{ q }}&rdquo;
+                &middot; <a href="{% url 'library:book-list' %}">Limpar busca</a>
+            </p>
+        {% endif %}
+
+        {% if books %}
+            <ul class="catalog">
                 {% for book in books %}
-                    <li
-                        data-entry
-                        data-title="{{ book.title }}"
-                        data-author="{% for a in book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
-                    >
-                        <span class="entry-number">{{ forloop.counter }}</span>
+                    <li>
+                        <span class="entry-number">{{ page_obj.start_index|add:forloop.counter0 }}</span>
                         {% if book.cover %}
                             <img src="{{ book.cover.url }}" alt="" class="cover cover-thumb" loading="lazy">
                         {% else %}
@@ -74,14 +83,28 @@
                 {% endfor %}
             </ul>
 
-            <p class="no-results" data-no-results hidden>Nenhum livro encontrado para essa busca.</p>
+            {% if is_paginated %}
+                <nav class="pagination" aria-label="Paginação">
+                    {% if page_obj.has_previous %}
+                        <a href="{% querystring page=page_obj.previous_page_number %}" class="btn btn-outline pagination-prev">&larr; Anterior</a>
+                    {% endif %}
+
+                    <span class="pagination-info">
+                        Página {{ page_obj.number }} de {{ paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="{% querystring page=page_obj.next_page_number %}" class="btn btn-outline pagination-next">Próxima &rarr;</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% elif q %}
+            <p class="no-results">Nenhum livro encontrado para essa busca.</p>
         {% else %}
             <p class="empty">Nenhum livro cadastrado ainda.</p>
         {% endif %}
 
         <footer>Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web &middot; <a href="{% url 'library:about' %}">Sobre</a></footer>
     </main>
-
-    <script src="{% static 'library/js/book-list.js' %}" defer></script>
 </body>
 </html>

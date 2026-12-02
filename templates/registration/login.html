@@ -1,19 +1,10 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Entrar &mdash; Mini Biblioteca</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'library/css/book-list.css' %}">
-</head>
-<body>
-    <main>
+{% extends "base.html" %}
+
+{% block title %}Entrar &mdash; Mini Biblioteca{% endblock %}
+
+{% block content %}
         <div class="masthead">
-            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+            <p>Mini Biblioteca</p>
             <h1>Entrar</h1>
         </div>
 
@@ -48,11 +39,9 @@
 
             <div class="actions">
                 <button type="submit" class="btn">Entrar</button>
-                <a href="{% url 'signup' %}" class="btn btn-outline">Criar conta</a>
+                <a href="{% url 'users:signup' %}" class="btn btn-outline">Criar conta</a>
             </div>
         </form>
+{% endblock %}
 
-        <footer>Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web</footer>
-    </main>
-</body>
-</html>
+{% block footer %}Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web{% endblock %}

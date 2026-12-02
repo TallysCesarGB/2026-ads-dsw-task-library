@@ -10,8 +10,6 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 from .validators import ano_atual, validar_tamanho_arquivo
-from django.urls import reverse
-from django.utils.text import slugify
 
 
 def build_unique_slug(model, text, pk=None, fallback='item', max_length=140):

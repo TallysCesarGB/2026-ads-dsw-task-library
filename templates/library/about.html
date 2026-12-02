@@ -13,7 +13,10 @@
 <body>
     <main>
         <div class="masthead">
-            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+            <div class="masthead-top">
+                <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+                {% include "_user_bar.html" %}
+            </div>
             <h1>Sobre a Mini Biblioteca</h1>
         </div>
 

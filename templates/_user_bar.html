@@ -1,0 +1,10 @@
+{% if user.is_authenticated %}
+<div class="masthead-user">
+    <span class="masthead-user-name">{{ user.username }}</span>
+    <span aria-hidden="true">&middot;</span>
+    <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="masthead-user-logout">Sair</button>
+    </form>
+</div>
+{% endif %}

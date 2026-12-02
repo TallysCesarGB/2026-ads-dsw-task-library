@@ -13,13 +13,15 @@
 <body>
     <main>
         <div class="masthead">
-            {% if form.instance.pk %}
-                <p><a href="{% url 'library:book-detail' form.instance.slug %}">&larr; Voltar ao livro</a></p>
-                <h1>Editar livro</h1>
-            {% else %}
-                <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
-                <h1>Novo livro</h1>
-            {% endif %}
+            <div class="masthead-top">
+                {% if form.instance.pk %}
+                    <p><a href="{% url 'library:book-detail' form.instance.slug %}">&larr; Voltar ao livro</a></p>
+                {% else %}
+                    <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+                {% endif %}
+                {% include "_user_bar.html" %}
+            </div>
+            <h1>{% if form.instance.pk %}Editar livro{% else %}Novo livro{% endif %}</h1>
         </div>
 
         <form method="post" class="form" enctype="multipart/form-data" novalidate>

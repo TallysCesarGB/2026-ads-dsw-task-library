@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     
     # Local apps
     'apps.library',
+    'apps.users',
 ]
 
 MIDDLEWARE = [
@@ -111,7 +112,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'pt-br'
 
 TIME_ZONE = 'UTC'
 
@@ -138,3 +139,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+AUTH_USER_MODEL = 'users.User'
+
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'library:book-list'
+
+# Lets people sign in with their e-mail (any letter case) or their username.
+AUTHENTICATION_BACKENDS = ['apps.users.backends.EmailOrUsernameBackend']
