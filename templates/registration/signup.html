@@ -1,19 +1,10 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Criar conta &mdash; Mini Biblioteca</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'library/css/book-list.css' %}">
-</head>
-<body>
-    <main>
+{% extends "base.html" %}
+
+{% block title %}Criar conta &mdash; Mini Biblioteca{% endblock %}
+
+{% block content %}
         <div class="masthead">
-            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
+            <p><a href="{% url 'users:login' %}">&larr; Voltar ao login</a></p>
             <h1>Criar conta</h1>
         </div>
 
@@ -37,6 +28,14 @@
                 <p class="hint">Até 150 caracteres. Letras, números e @/./+/-/_ apenas.</p>
             </div>
 
+            <div class="form-field{% if form.email.errors %} has-error{% endif %}">
+                {{ form.email.label_tag }}
+                {{ form.email }}
+                {% for error in form.email.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
             <div class="form-field{% if form.password1.errors %} has-error{% endif %}">
                 {{ form.password1.label_tag }}
                 {{ form.password1 }}
@@ -57,11 +56,9 @@
 
             <div class="actions">
                 <button type="submit" class="btn">Criar conta</button>
-                <a href="{% url 'login' %}" class="btn btn-outline">Já tenho conta</a>
+                <a href="{% url 'users:login' %}" class="btn btn-outline">Já tenho conta</a>
             </div>
         </form>
+{% endblock %}
 
-        <footer>Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web</footer>
-    </main>
-</body>
-</html>
+{% block footer %}Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web{% endblock %}
