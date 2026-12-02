@@ -1,22 +1,10 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ book.title }} &mdash; Mini Biblioteca</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'library/css/book-list.css' %}">
-</head>
-<body>
-    <main>
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} &mdash; Mini Biblioteca{% endblock %}
+
+{% block content %}
         <div class="masthead">
-            <div class="masthead-top">
-                <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
-                {% include "_user_bar.html" %}
-            </div>
+            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
             <div class="masthead-row">
                 <h1>{{ book.title }}</h1>
                 {% if book.is_available %}
@@ -93,14 +81,22 @@
                     Emprestado no momento
                 {% endif %}
             </dd>
+
+            <dt>Cadastrado por</dt>
+            <dd>
+                {% if book.registered_by %}
+                    {{ book.registered_by.username }}{% if book.registered_by == user %} (você){% endif %}
+                {% else %}
+                    <em class="muted">Não informado</em>
+                {% endif %}
+            </dd>
         </dl>
 
-        <div class="actions">
-            <a href="{% url 'library:book-update' book.slug %}" class="btn">Editar livro</a>
-            <a href="{% url 'library:book-delete' book.slug %}" class="btn btn-outline-danger push-right">Excluir livro</a>
-        </div>
-
-        <footer>Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web</footer>
-    </main>
-</body>
-</html>
+        {# Only the registrant sees these; the views also block everyone else (403). #}
+        {% if book.registered_by == user %}
+            <div class="actions">
+                <a href="{% url 'library:book-update' book.slug %}" class="btn">Editar livro</a>
+                <a href="{% url 'library:book-delete' book.slug %}" class="btn btn-outline-danger push-right">Excluir livro</a>
+            </div>
+        {% endif %}
+{% endblock %}

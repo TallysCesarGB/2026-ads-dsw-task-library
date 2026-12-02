@@ -5,6 +5,7 @@ from django.core.validators import (
     MinValueValidator,
     RegexValidator,
 )
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -71,6 +72,16 @@ class Book(models.Model):
     )
     category = models.ManyToManyField('Category', related_name='books')
     slug = models.SlugField(max_length=140, unique=True, blank=True, null=True)
+    # One user registers many books; each book has a single registrant.
+    # SET_NULL keeps the book in the catalog if that user account is deleted.
+    registered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='registered_books',
+        verbose_name='cadastrado por',
+    )
 
     class Meta:
         ordering = ['title']

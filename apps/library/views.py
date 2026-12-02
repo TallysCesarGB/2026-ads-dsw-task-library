@@ -1,5 +1,5 @@
 from django.db.models import Count, Q
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -52,6 +52,17 @@ class BookDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'book'
 
 
+class OwnerRequiredMixin(UserPassesTestMixin):
+    """Only the user who registered the book may go on; others get 403.
+
+    Put it after LoginRequiredMixin, so visitors are sent to the login page
+    instead of seeing "forbidden".
+    """
+
+    def test_func(self):
+        return self.get_object().registered_by == self.request.user
+
+
 class BookCreateView(LoginRequiredMixin, CreateView):
     """Create a new book (and, on the fly, new authors/categories)."""
 
@@ -60,8 +71,13 @@ class BookCreateView(LoginRequiredMixin, CreateView):
     template_name = 'library/book_form.html'
     # success_url: defaults to Book.get_absolute_url()
 
+    def form_valid(self, form):
+        # The registrant is never a form field: it is always whoever is logged in.
+        form.instance.registered_by = self.request.user
+        return super().form_valid(form)
 
-class BookUpdateView(LoginRequiredMixin, UpdateView):
+
+class BookUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
     """Update an existing book."""
 
     model = Book
@@ -70,7 +86,7 @@ class BookUpdateView(LoginRequiredMixin, UpdateView):
     # success_url: defaults to Book.get_absolute_url()
 
 
-class BookDeleteView(LoginRequiredMixin, DeleteView):
+class BookDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     """Ask for confirmation, then delete a book."""
 
     model = Book
@@ -79,7 +95,7 @@ class BookDeleteView(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('library:book-list')
 
 
-class AboutView(TemplateView):
+class AboutView(LoginRequiredMixin, TemplateView):
     """About page, with the total of books and how many are available."""
 
     template_name = 'library/about.html'

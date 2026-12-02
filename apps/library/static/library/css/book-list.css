@@ -30,6 +30,65 @@ main {
     max-width: 680px;
 }
 
+/* ---------- Site header (base.html) ---------- */
+
+.site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 2rem;
+}
+
+.site-brand {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--parchment);
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    color: var(--brass);
+}
+
+.site-nav form {
+    margin: 0;
+}
+
+.site-nav-user {
+    color: var(--parchment);
+}
+
+/* Links and the logout button share the same look. */
+.site-nav-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--brass);
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.site-brand:hover,
+.site-nav-link:hover {
+    color: var(--brass-light);
+}
+
+.site-brand:focus-visible,
+.site-nav-link:focus-visible {
+    outline: 2px solid var(--parchment);
+    outline-offset: 2px;
+}
+
 /* ---------- Masthead ---------- */
 
 .masthead {
@@ -59,56 +118,6 @@ main {
     text-decoration: none;
     font-size: 0.85rem;
     letter-spacing: 0.02em;
-}
-
-.masthead-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.4rem;
-}
-
-.masthead-top p {
-    margin: 0;
-}
-
-.masthead-user {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    letter-spacing: 0.02em;
-    color: var(--brass);
-}
-
-.masthead-user-name {
-    color: var(--parchment);
-}
-
-.masthead-user form {
-    margin: 0;
-}
-
-.masthead-user-logout {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--brass);
-    font: inherit;
-    letter-spacing: inherit;
-    cursor: pointer;
-}
-
-.masthead-user-logout:hover {
-    color: var(--brass-light);
-}
-
-.masthead-user-logout:focus-visible {
-    outline: 2px solid var(--parchment);
-    outline-offset: 2px;
 }
 
 .masthead-row {

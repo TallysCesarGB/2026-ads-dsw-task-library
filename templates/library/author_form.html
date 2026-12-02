@@ -4,10 +4,7 @@
 
 {% block content %}
         <div class="masthead">
-            <div class="masthead-top">
-                <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
-                {% include "_user_bar.html" %}
-            </div>
+            <p><a href="{% url 'library:book-list' %}">&larr; Voltar ao catálogo</a></p>
             <h1>Novo autor</h1>
         </div>
 
@@ -45,4 +42,3 @@
         </form>
 {% endblock %}
 
-{% block footer %}Mini Biblioteca &mdash; Desenvolvimento de Sistemas Web{% endblock %}
